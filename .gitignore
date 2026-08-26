@@ -1,0 +1,2 @@
+# generated ROOT files (raw data / analysis output) are not tracked
+*.root
