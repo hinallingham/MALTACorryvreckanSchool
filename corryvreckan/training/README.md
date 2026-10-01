@@ -1,133 +1,134 @@
 # MALTA2 Corryvreckan School
 
-最初に、このREADMEを読みながら``../school/corryvreckan/training``の　``config``や``geometry``の空白になっているパラメータに答えを記入してください。また、このREADMEでは補うことができないこともあるのでCorryvreckanの公式マニュアルを辞書代わりに読むのもいいかもしれません。分からないことがあれば hnakamura@quark.hiroshima-u.ac.jp に連絡してください。
+First, while reading this README, fill in the blank parameters in the ``config`` and ``geometry`` files in ``../school/corryvreckan/training``. Some things cannot be covered in this README, so it is also a good idea to use the official Corryvreckan manual as a reference. If anything is unclear, contact hnakamura@quark.hiroshima-u.ac.jp.
 
 
-## Step 1 &emsp;Geometryの作り方
+## Step 1 &emsp;Creating the geometry
 
-Corryvreckanで解析するためには最初にソフトウェアに解析する世界を教える必要があります。それがgeometryファイルです。これは、解析したい実験室の情報やどのような検出器を使用するのかなどの情報を要請します。
+To analyse data with Corryvreckan, you first have to tell the software about the world it is analysing. This is done with the geometry file, which requires information such as the experimental setup you want to analyse and which detectors are used.
 
-まず
+First, move to the working directory with
 <br>
 ```
 cd ~/school/correvreckan/training/geometry
 ```
 <br>
-で作業場に移動します。このディレクトリの中に``template_init.conf``というファイルがあると思うのでそれを開きます。
+In this directory you should find a file called ``template_init.conf``. Open it.
 <br>
-さて、まずは``pixel_pitch``にMALTA2におけるそれの値と単位を書き込みましょう。
+Let's start by writing the value of ``pixel_pitch`` for MALTA2, together with its unit.
 <br>
 
-geometryファイルは``[MALTA_0]``のように検出器ごとにセクションが分かれていて、その中に`key = value`の形でパラメータを書いていく形式になっています。単位を持つ値(長さや角度など)は必ず単位を明記してください(例: ``25.4mm``、``-0deg``)。単位を書かないとCorryvreckanはデフォルトの単位(長さは``mm``、角度は``rad``)で解釈してしまうので、意図しない値になってしまいます。
+A geometry file is split into one section per detector, such as ``[MALTA_0]``, and in each section the parameters are written as `key = value`. Always give the unit for values that have one (lengths, angles, ...), e.g. ``25.4mm`` or ``-0deg``. Without a unit, Corryvreckan interprets the value in its default unit (``mm`` for lengths, ``rad`` for angles), and you end up with a value you did not intend.
 
-``template_init.conf``の中で既に埋まっているパラメータの意味も含めて、一通り整理すると以下のようになります。
+Including the parameters that are already filled in ``template_init.conf``, the parameters are summarised below.
 
-| パラメータ | 意味 |
+| Parameter | Meaning |
 | --- | --- |
-| ``coordinates`` | センサー内のローカル座標系の種類。基本的に``"cartesian"``(直交座標系)を使います。 |
-| ``position`` | ワールド座標系におけるセンサー中心の位置(X, Y, Z)。 |
-| ``orientation_mode`` | ``orientation``で指定する3つの角度をどの順番・軸で適用するか(``"xyz"``, ``"zyx"``, ``"zxz"``)。 |
-| ``orientation`` | センサーの傾き(オイラー角)。 |
-| ``type`` | 検出器の種類を表す文字列(ここでは``"MALTA2"``)。 |
-| ``pixel_pitch`` | 1ピクセルのサイズ(column方向, row方向の2成分)。 |
-| ``number_of_pixels`` | ピクセル数(column方向, row方向の2成分)。 |
-| ``spatial_resolution`` | 検出器の位置分解能(column方向, row方向)。トラック fitting の際の重み付けに使われます。 |
-| ``time_resolution`` | 検出器の時間分解能。相対的な時間カットを使う解析で必要になります。 |
-| ``role`` | その検出器がセットアップの中でどういう役割を持つか(後述)。 |
-| ``material_budget`` | センサー(+支持材)の放射長に対する割合。トラックの多重散乱を計算するのに使われます。 |
+| ``coordinates`` | Type of the local coordinate system in the sensor. Normally ``"cartesian"`` (Cartesian coordinates) is used. |
+| ``position`` | Position (X, Y, Z) of the sensor centre in the world coordinate system. |
+| ``orientation_mode`` | The order and axes in which the three angles given in ``orientation`` are applied (``"xyz"``, ``"zyx"``, ``"zxz"``). |
+| ``orientation`` | Rotation of the sensor (Euler angles). |
+| ``type`` | A string giving the detector type (here ``"MALTA2"``). |
+| ``pixel_pitch`` | Size of one pixel (two components: column direction, row direction). |
+| ``number_of_pixels`` | Number of pixels (two components: column direction, row direction). |
+| ``spatial_resolution`` | Spatial resolution of the detector (column direction, row direction). Used for weighting in the track fit. |
+| ``time_resolution`` | Time resolution of the detector. Needed in analyses that use relative time cuts. |
+| ``role`` | The role of the detector in the setup (see below). |
+| ``material_budget`` | Thickness of the sensor (+ support) as a fraction of the radiation length. Used to calculate multiple scattering of the tracks. |
 
-ここで、``template_init.conf``の中の空欄になっているパラメータを一つずつ見ていきましょう。
+Now let's go through the blank parameters in ``template_init.conf`` one by one.
 
-**1. ``position``のZ成分(``MALTA_0``, ``MALTA_1``)**
+**1. Z component of ``position`` (``MALTA_0``, ``MALTA_1``)**
 <br>
-``position``はセンサー中心のワールド座標(X, Y, Z)です。``MALTA_2``は既に``0mm, 0mm, 25.4mm``と埋まっています。3枚のMALTAセンサーが実際にビームライン上でどのように並んでいるか(間隔やどこを原点にするか)を考えて、``MALTA_0``と``MALTA_1``のZ座標を埋めてください。X, Yは3枚とも同じ(0mm, 0mm)で構いません。
+``position`` is the world coordinate (X, Y, Z) of the sensor centre. For ``MALTA_2`` it is already filled in as ``0mm, 0mm, 25.4mm``. Think about how the three MALTA sensors are actually arranged along the beam line (their spacing, and where to put the origin), and fill in the Z coordinates of ``MALTA_0`` and ``MALTA_1``. X and Y can be the same (0mm, 0mm) for all three.
 
-**2. ``pixel_pitch``(``MALTA_0``, ``MALTA_1``, ``MALTA_2``)**
+**2. ``pixel_pitch`` (``MALTA_0``, ``MALTA_1``, ``MALTA_2``)**
 <br>
-先ほど説明した通り、1ピクセルの物理的なサイズです。``column方向の値, row方向の値``の順に、単位付きで2つ書きます(例: ``55um, 55um``)。MALTA2チップの仕様書やデータシートを確認して、正しい値を調べて埋めてください。
+As explained above, this is the physical size of one pixel. Write two values with units, in the order ``column value, row value`` (e.g. ``55um, 55um``). Look up the correct value in the MALTA2 chip specification or datasheet and fill it in.
 
-**3. ``spatial_resolution``(``MALTA_0``, ``MALTA_1``, ``MALTA_2``)**
+**3. ``spatial_resolution`` (``MALTA_0``, ``MALTA_1``, ``MALTA_2``)**
 <br>
-検出器の位置分解能です。これも``pixel_pitch``と同様に2成分で指定します。もし何も指定しなければCorryvreckanは自動的に``pixel_pitch / sqrt(12)``という式(ピクセル内で一様にヒットが分布すると仮定した場合の標準偏差)をデフォルト値として使いますが、今回は``pixel_pitch``を埋めた後に、この式を使って自分で計算した値を明示的に書き込んでみましょう。
+The spatial resolution of the detector. Like ``pixel_pitch``, it has two components. If you do not set it, Corryvreckan automatically uses ``pixel_pitch / sqrt(12)`` as the default (the standard deviation for hits distributed uniformly within a pixel). This time, after filling in ``pixel_pitch``, calculate the value yourself with this formula and write it in explicitly.
 
-**4. ``role``(``MALTA_0``, ``MALTA_1``)**
+**4. ``role`` (``MALTA_0``, ``MALTA_1``)**
 <br>
-``role``は、その検出器がセットアップの中でどんな役割を持つかを指定するパラメータで、以下のいずれかを指定できます。
+``role`` specifies the role of the detector in the setup. It can be one of the following:
 
-- ``reference``(または``ref``): アライメントや相関プロットの基準となる検出器。
-- ``dut``: Device Under Test。トラッキングには使わず、解析対象として扱う検出器。
-- ``auxiliary``(または``aux``): TLUのようにタイミング情報などの補助的な情報のみを提供する検出器。
-- ``passive``: 物質(散乱体)としてのみトラッキングに使われ、データは読み込まれない検出器。
-- ``none``(デフォルト): 上記のどれでもなく、普通にトラッキングに使われる検出器。
+- ``reference`` (or ``ref``): The detector used as the reference for alignment and correlation plots.
+- ``dut``: Device Under Test. A detector that is not used for tracking but is the object of the analysis.
+- ``auxiliary`` (or ``aux``): A detector that only provides auxiliary information such as timing, like a TLU.
+- ``passive``: A detector that enters the tracking only as material (a scatterer); no data is read from it.
+- ``none`` (default): None of the above; a detector used normally in the tracking.
 
-重要なルールとして、**セットアップの中には必ずちょうど1台の``reference``検出器が必要**です。``MALTA_2``にはそもそも``role``の行がありませんが、これは行を省略すると自動的に``none``(デフォルト)として扱われるからです。今回のセットアップで``MALTA_0``と``MALTA_1``のどちらか(あるいは両方)にどの``role``を与えるべきか、上のルールを踏まえて考えて埋めてみてください。
+An important rule: **the setup must contain exactly one ``reference`` detector**. ``MALTA_2`` has no ``role`` line at all; this is because an omitted line is automatically treated as ``none`` (the default). Based on the rules above, think about which ``role`` to give to ``MALTA_0`` and/or ``MALTA_1`` in this setup, and fill it in.
 
-全ての空欄を埋め終わったら、``template_init.conf``を保存してStep 2に進みましょう。
+When all the blanks are filled, save ``template_init.conf`` and go on to Step 2.
 
-## Step 2 &emsp;Prealignmentの実行
+## Step 2 &emsp;Running the prealignment
 
-Step 1で作ったgeometryファイルは、あくまで自分たちが測ったり見積もったりした「だいたいの」検出器の位置です。実際には設置誤差などがあるので、データそのものを使ってX, Y方向の位置のズレを補正してあげる必要があります。これを行うのが``Prealignment``モジュールです。
+The geometry file you made in Step 1 only gives the "approximate" detector positions that we measured or estimated. In reality there are mounting errors and so on, so the X and Y offsets of the positions need to be corrected using the data itself. This is what the ``Prealignment`` module does.
 
-``Prealignment``モジュールは、基準検出器(``role = reference``にした検出器)と他の検出器のヒットクラスターの位置を比較し、そのズレ(相関のピーク位置)を計算して、各検出器の position のX, Yを補正した新しいgeometryファイルを書き出してくれます。回転方向(``orientation``)は補正されず、あくまで平行移動のみです。この後に行う本格的な``Alignment``モジュール(回転も含めた精密なアライメント)の前段階として使われます。
+The ``Prealignment`` module compares the positions of the hit clusters on the reference detector (the one with ``role = reference``) and on each of the other detectors, calculates the offset between them (the peak position of the correlation), and writes out a new geometry file in which the X and Y of each detector's position are corrected. The rotation (``orientation``) is not corrected; it is only a translation. It is used as a preliminary step before the full ``Alignment`` module (precise alignment including rotations) that comes next.
 
+Move to the working directory with
 ```
 cd ~/school/corryvreckan/training/config
 ```
 <br>
-で作業場に移動し、``template_prealign.conf``を開きます。
+and open ``template_prealign.conf``.
 
-このファイルも空欄だらけなので、一つずつ埋めていきましょう。
+This file is also full of blanks, so let's fill them in one by one.
 
 **1. ``detectors_file``**
 <br>
-入力として使うgeometryファイルです。Step 1で埋めた``template_init.conf``へのパスを指定します(例: ``"../geometry/template_init.conf"``)。
+The geometry file used as input. Give the path to the ``template_init.conf`` you filled in in Step 1 (e.g. ``"../geometry/template_init.conf"``).
 
 **2. ``detectors_file_updated``**
 <br>
-Prealignmentの結果、位置が補正された新しいgeometryファイルの出力先です。元のファイルを上書きしないように、別の名前(例: ``"../geometry/template_prealign.conf"``)で保存するようにしましょう。
+Where to write the new geometry file with the positions corrected by the prealignment. Save it under a different name (e.g. ``"../geometry/template_prealign.conf"``) so that the original file is not overwritten.
 
 **3. ``output_directory``**
 <br>
-ヒストグラムなどの解析結果を出力するディレクトリです。``../output``のように、``training/output``ディレクトリを指すパスを指定してください。
+The directory for analysis output such as histograms. Give a path pointing to the ``training/output`` directory, e.g. ``../output``.
 
 **4. ``detector_names``**
 <br>
-解析に使う検出器の名前を指定します。geometryファイルの``[MALTA_0]``のようなセクション名と一致させる必要があるので、``"MALTA_0", "MALTA_1", "MALTA_2"``を指定します。
+The names of the detectors used in the analysis. They must match the section names in the geometry file, such as ``[MALTA_0]``, so give ``"MALTA_0", "MALTA_1", "MALTA_2"``.
 
 **5. ``base_path``**
 <br>
-生データが置いてあるディレクトリへのパスです。``training/data``は空なので、実際のデータが置いてある共有ディレクトリのパスを指定する必要があります。担当の先生かこのREADME冒頭のメールアドレス宛に、使うべきデータの場所を確認してください。
+The path to the directory with the raw data. ``training/data`` is empty, so you need to give the path to the shared directory where the actual data is stored. Ask your instructor, or write to the e-mail address at the top of this README, where the data to use is located.
 
 **6. ``run_number``**
 <br>
-解析するランの番号です。指定された``base_path``の中にどんなランのデータがあるか確認して、自分が解析するランの番号を書き込んでください。
+The number of the run to analyse. Check which runs are available in the given ``base_path``, and write the number of the run you will analyse.
 
-**7. ``charge_weighting``**(``Clustering4D``)
+**7. ``charge_weighting``** (``Clustering4D``)
 <br>
-クラスタリングの際に、電荷で重み付けした重心を使うか(``true``)、単純な算術平均を使うか(``false``)を指定します。MALTA2から電荷に相当する有効な情報(ToTなど)が得られているかどうかを考えて、どちらが適切か判断してみましょう。
+Whether clustering uses the charge-weighted centre of gravity (``true``) or the simple arithmetic mean (``false``). Think about whether MALTA2 provides any meaningful charge-equivalent information (such as ToT), and decide which is appropriate.
 
-**8. ``method``**(``Prealignment``)
+**8. ``method``** (``Prealignment``)
 <br>
-X, Yのズレをどうやって計算するかを指定するパラメータで、``"mean"``(相関ヒストグラムの平均)、``"maximum"``(ヒストグラムの最大値のbin)、``"gauss_fit"``(ガウシアンフィットの平均)のいずれかを指定できます。今回はこの後ガウシアンフィットの結果を確認するので、``method = "gauss_fit"``としてください。
+How the X and Y offsets are calculated. It can be ``"mean"`` (mean of the correlation histogram), ``"maximum"`` (the bin with the maximum of the histogram) or ``"gauss_fit"`` (mean of a Gaussian fit). We will check the result of the Gaussian fit afterwards, so set ``method = "gauss_fit"``.
 
-### 実行して確認する
+### Running and checking
 
-空欄を埋め終わったら実行してみましょう。
+When the blanks are filled, run it.
 
 ```
 corry -c template_prealign.conf
 ```
 
-``method = "gauss_fit"``にしていると、実行中のログに各検出器(reference以外)について
+With ``method = "gauss_fit"``, the log shows lines like
 <br>
 ```
 Move in x by = ...  , and in y by = ...
 Detector position after shift in x = ...  , and in y = ...
 ```
 <br>
-のような行が表示されます。これが、相関ヒストグラムをガウシアンフィットして得られたX, Y方向のズレ(シフト量)と、それを元のpositionに足した後の新しいpositionです。
+for each detector (except the reference). These are the X and Y offsets (shifts) obtained from the Gaussian fit to the correlation histograms, and the new position after adding them to the original position.
 
-次に、実際にガウシアンフィットがうまくいっているかをヒストグラムで確認しましょう。``output_directory``に指定したディレクトリにできた``template_prealign.root``をROOTで開きます。
+Next, check with the histograms that the Gaussian fit actually worked. Open ``template_prealign.root``, created in the directory given as ``output_directory``, with ROOT.
 
 ```
 root -l ../output/template_prealign.root
@@ -137,142 +138,216 @@ root -l ../output/template_prealign.root
 new TBrowser
 ```
 <br>
-でファイルブラウザを開き、``Prealignment`` → 各検出器名(``MALTA_0``や``MALTA_2``など、reference以外)のフォルダの中にある``correlationX``、``correlationY``というヒストグラムをダブルクリックして表示してください。ヒストグラムが単峰の山型(ガウス分布)になっていて、赤い線(フィット関数)がその山にきちんと重なっていれば、ガウシアンフィットが正しくできていると言えます。もしヒストグラムが平坦だったり、複数の山があったり、フィットの線が山からずれていたりする場合は、``Clustering4D``や``EventLoaderMALTA``の設定(時間カットなど)を見直す必要があるかもしれません。
+opens a file browser. Go to ``Prealignment`` → the folder of each detector (``MALTA_0``, ``MALTA_2``, ..., except the reference) and double-click the histograms ``correlationX`` and ``correlationY`` to display them. If the histogram has a single peak (a Gaussian distribution) and the red line (the fit function) lies nicely on top of it, the Gaussian fit has worked correctly. If the histogram is flat, has several peaks, or the fit line is off the peak, you may need to revisit the settings of ``Clustering4D`` or ``EventLoaderMALTA`` (time cuts, etc.).
 
-最後に、フィットがうまくいっていることを確認できたら、先ほどログに表示された``Detector position after shift``の値と、``detectors_file_updated``で指定したファイル(例: ``template_prealign.conf``)の中の各検出器の新しい``position``のX, Y成分を見比べてください。両者が一致していれば、Prealignmentモジュールが相関ヒストグラムのガウシアンフィットの結果を正しくgeometryファイルに反映できていることが確認できたことになります。確認ができたら次のステップ(本格的なAlignment)に進みましょう。
+Finally, once you have confirmed that the fit works, compare the ``Detector position after shift`` values shown in the log with the X and Y components of the new ``position`` of each detector in the file given as ``detectors_file_updated`` (e.g. ``template_prealign.conf``). If they agree, you have confirmed that the Prealignment module correctly wrote the result of the Gaussian fit of the correlation histograms into the geometry file. Once you have checked this, move on to the next step (the full alignment).
 
-## Step 3 &emsp;Alignmentの実行(AlignmentMillepede)
+## Step 3 &emsp;Running the alignment (AlignmentMillepede)
 
-Prealignmentで補正したのはX, Yの平行移動だけで、しかも「基準検出器との相関のピーク位置を合わせる」という簡易的な方法でした。回転(``orientation``)のズレやZ方向の情報は考慮されていません。そこで、実際に3枚の検出器を貫くトラック(飛跡)を再構成し、そのトラックの残差(residual)が最小になるように位置と角度を同時にフィットするのが``AlignmentMillepede``モジュールです。
+The prealignment only corrected the X and Y translations, and with a simple method: "match the peak position of the correlation with the reference detector". Rotation (``orientation``) offsets and the Z direction were not taken into account. The ``AlignmentMillepede`` module instead reconstructs real tracks passing through the three detectors, and fits positions and angles simultaneously so that the track residuals are minimised.
 
+Move to the working directory with
 ```
 cd ~/school/corryvreckan/training/config
 ```
 <br>
-で作業場に移動し、``template_align.conf``を開きます。Prealignmentのときと比べて、パイプラインに新しいモジュールが3つ増えていることに気づくと思います。
+and open ``template_align.conf``. Compared with the prealignment, you will notice three new modules in the pipeline.
 
-- ``[Correlations]``: Prealignmentのときと同様に、基準検出器との相関ヒストグラムを作るモジュールです。パラメータは全てデフォルトで問題ないので、セクションを書くだけ(中身は空でOK)で有効になります。Alignment前後でこの相関がどう変化するかを見比べるのに使えます。
-- ``[Tracking4D]``: クラスターを繋いでまっすぐな飛跡(トラック)を作るモジュールです。``AlignmentMillepede``はこのトラックの情報を使って位置・角度を調整するので、Trackingは必須の前段階になります。
-- ``[AlignmentMillepede]``: Trackingで作られたトラックの残差(トラックとクラスターのズレ)が最小になるように、各検出器の位置・角度を反復的にフィットして求めるモジュールです。
+- ``[Correlations]``: Like in the prealignment, this module makes correlation histograms with the reference detector. All its parameters can stay at their defaults, so writing just the section header (with nothing inside) is enough to enable it. You can use it to compare the correlations before and after the alignment.
+- ``[Tracking4D]``: This module connects clusters into straight trajectories (tracks). ``AlignmentMillepede`` uses the track information to adjust positions and angles, so tracking is a required preceding step.
+- ``[AlignmentMillepede]``: This module iteratively fits the position and angles of each detector so that the residuals of the tracks made by the tracking (the offset between track and cluster) are minimised.
 
-モジュールはファイルの上から順番に実行されるので、``EventLoaderMALTA`` → ``Clustering4D`` → ``FilterEvents`` → ``Correlations`` → ``Tracking4D`` → ``AlignmentMillepede``という順序になっていることも確認しておいてください。
+Modules are run in order from the top of the file, so also check that the order is ``EventLoaderMALTA`` → ``Clustering4D`` → ``FilterEvents`` → ``Correlations`` → ``Tracking4D`` → ``AlignmentMillepede``.
 
-それでは空欄を埋めていきましょう。
+Now let's fill in the blanks.
 
 **1. ``detectors_file``**
 <br>
-入力のgeometryファイルです。今回はStep 2で作った、Prealignment済みのgeometryファイル(例: ``"../geometry/template_prealign.conf"``)を指定します。生の``template_init.conf``ではなく、既にX, Yを補正した方を使うことに注意してください。
+The input geometry file. This time, give the prealigned geometry file you made in Step 2 (e.g. ``"../geometry/template_prealign.conf"``). Note that you use the file with X and Y already corrected, not the raw ``template_init.conf``.
 
 **2. ``detectors_file_updated``**
 <br>
-Alignment後の最終的なgeometryファイルの出力先です。上書きしないように、また別の名前(例: ``"../geometry/template_align.conf"``)にしましょう。
+Where to write the final geometry file after alignment. Again, use another name (e.g. ``"../geometry/template_align.conf"``) so that nothing is overwritten.
 
 **3. ``base_path``**
 <br>
-既に``"..//data"``と書かれていますが、スラッシュが2つ続いているのはおそらくタイプミスです。Prealignmentのときにbase_pathとして指定したのと同じ、実データが置いてある共有ディレクトリのパスに直してください。
+It already says ``"..//data"``, but the two consecutive slashes are probably a typo. Change it to the same path you used as base_path in the prealignment, the shared directory with the real data.
 
 **4. ``run_number``**
 <br>
-Prealignmentのときと同じランを解析するので、同じラン番号を書き込みます。
+You analyse the same run as in the prealignment, so write the same run number.
 
-**5. ``charge_weighting``**(``Clustering4D``)
+**5. ``charge_weighting``** (``Clustering4D``)
 <br>
-Prealignmentのときに決めたのと同じ考え方で、``true``/``false``を決めて書き込んでください(基本的にはStep 2と同じ設定にするのが自然です)。
+Decide ``true``/``false`` with the same reasoning as in the prealignment (normally it is natural to use the same setting as in Step 2).
 
-**6. ``track_model``**(``Tracking4D``)
+**6. ``track_model``** (``Tracking4D``)
 <br>
-トラックのフィットに使うモデルです。散乱を無視した単純な直線フィット``"straightline"``と、多重散乱まで考慮する``"gbl"``(General Broken Lines)が選べます。今回はまず``"straightline"``を使ってみましょう。
+The model used for the track fit. You can choose a simple straight-line fit that ignores scattering, ``"straightline"``, or ``"gbl"`` (General Broken Lines), which also takes multiple scattering into account. Let's first try ``"straightline"``.
 
-**7. ``require_detectors``**(``Tracking4D``)
+**7. ``require_detectors``** (``Tracking4D``)
 <br>
-ここに名前を指定した検出器は、必ずクラスターを持っていないとそのトラックが採用されなくなります(例: ``"MALTA_0", "MALTA_2"``のように指定すると、その2枚に必ずヒットがあるトラックだけが使われます)。3枚のうちどの検出器を必須にするか(例えば両端の2枚を必須にしてレバーアームを長く保つ、など)を考えて、2つ指定してみてください。
+Tracks are only accepted if every detector named here has a cluster on them (e.g. with ``"MALTA_0", "MALTA_2"``, only tracks with hits on both of these planes are used). Think about which of the three detectors to require (for example, requiring the two outer planes to keep the lever arm long) and give two of them.
 
-**8. ``min_hits_on_track``**(``Tracking4D``)
+**8. ``min_hits_on_track``** (``Tracking4D``)
 <br>
-トラックとして採用するために必要な、最低ヒット枚数です。デフォルトは``6``ですが、今回は検出器が``MALTA_0``, ``MALTA_1``, ``MALTA_2``の3枚しかないので、そのままでは条件を満たすトラックが1本もできません。**3枚以下**の値を指定する必要があります。全平面にヒットがあるトラックだけを使うなら``3``、多少緩めて統計を稼ぐなら``2``、というように、どちらを優先するか考えて決めてください。
+The minimum number of planes with hits needed to accept a track. The default is ``6``, but this time there are only three detectors, ``MALTA_0``, ``MALTA_1`` and ``MALTA_2``, so with the default not a single track can satisfy the condition. You need a value of **3 or less**. Use ``3`` if you only want tracks with hits on all planes, or ``2`` to loosen it a little and gain statistics; decide which to prioritise.
 
-``[AlignmentMillepede]``の``dofs = true, true, false, true, true, true``は、それぞれTranslation X, Y, Z, Rotation X, Y, Zをフィットするかどうかを表していて、Zの並進(検出器間の距離)以外の5つの自由度をフィットする設定になっています。ここは空欄ではないのでそのままで大丈夫です。
+``dofs = true, true, false, true, true, true`` in ``[AlignmentMillepede]`` says whether Translation X, Y, Z and Rotation X, Y, Z are fitted, respectively. It fits the five degrees of freedom other than the Z translation (the distance between detectors). It is not a blank, so leave it as it is.
 
-### 実行して確認する
+### Running and checking
 
-空欄を埋め終わったら実行しましょう。
+When the blanks are filled, run it.
 
 ```
 corry -c template_align.conf
 ```
 
-``AlignmentMillepede``は``iterations = 10``回繰り返しフィットを行い、実行ログに毎回の残差(residual)やコンバージェンス(収束度)の情報が表示されます。反復が進むにつれて残差が小さくなっていき、最終的に収束していれば(値が振動せず小さい値に落ち着いていれば)アライメントがうまくいっていると言えます。
+``AlignmentMillepede`` repeats the fit ``iterations = 10`` times, and the log shows the residuals and convergence information for each iteration. If the residuals get smaller as the iterations go on and finally converge (settle at a small value instead of oscillating), the alignment has worked.
 
-実行が終わったら、``detectors_file_updated``に指定したファイルを開いて、Prealignment後のgeometryファイルと比べてみてください。``position``だけでなく``orientation``(角度)にも値が入るようになっているはずです。また、``output_directory``の``template_align.root``をROOTで開き、``Correlations``フォルダの相関ヒストグラムがPrealignmentのとき以上にシャープなピークになっていることを確認できれば、Alignmentが正しく機能している証拠になります。
+When it has finished, open the file given as ``detectors_file_updated`` and compare it with the geometry file after the prealignment. Not only ``position`` but also ``orientation`` (the angles) should now have values. Also open ``template_align.root`` in ``output_directory`` with ROOT; if the correlation histograms in the ``Correlations`` folder have even sharper peaks than in the prealignment, that is evidence that the alignment is working correctly.
 
-## Step 4 &emsp;本番の解析(DUTの性能評価)
+## Step 4 &emsp;The actual analysis (DUT performance)
 
-ここまででgeometryのアライメントは完了しました。最後に、Alignment済みのgeometryを使って実際にMALTA2の性能(検出効率など)を評価してみましょう。``template_analysis.conf``を開きます。
+The geometry alignment is now complete. Finally, let's use the aligned geometry to evaluate the performance of MALTA2 (detection efficiency, etc.). Open ``template_analysis.conf``.
 
-これまでのステップと違い、新しく``DUTAssociation``、``AnalysisDUT``、``AnalysisEfficiency``という3つのモジュールが登場します。これらは公式マニュアルでは*DUT*タイプのモジュールと呼ばれていて、geometryファイルで``role = "dut"``と指定した検出器に対してのみ動作します。
+Unlike the previous steps, three new modules appear: ``DUTAssociation``, ``AnalysisDUT`` and ``AnalysisEfficiency``. The official manual calls these *DUT*-type modules; they only act on detectors with ``role = "dut"`` in the geometry file.
 
-- ``[DUTAssociation]``: ``Tracking4D``で作られたトラックと、DUT上のクラスターを位置・時間で対応付ける(この track はこの cluster から来たものだ、と紐付ける)モジュールです。
-- ``[AnalysisDUT]``: DUTのクラスターサイズ、電荷、トラック残差など、性能を見るための一般的なヒストグラムを作るモジュールです。
-- ``[AnalysisEfficiency]``: DUTに割り当てられたトラックのうち、実際にクラスターが対応付けられた割合(検出効率)を計算するモジュールです。
+- ``[DUTAssociation]``: Associates the tracks made by ``Tracking4D`` with clusters on the DUT by position and time (it links "this track came from this cluster").
+- ``[AnalysisDUT]``: Makes the usual histograms for looking at the performance of the DUT, such as cluster size, charge and track residuals.
+- ``[AnalysisEfficiency]``: Calculates the fraction of tracks on the DUT that actually have an associated cluster (the detection efficiency).
 
-**ここで一度Step 1を振り返ってみましょう。** Step 1で決めたルールは「``reference``は必ず1台」というものだけで、``dut``の割り当てについては特に指定していませんでした。この解析ステップを実行するには、3枚のうちどれか1枚を``dut``として性能評価したいはずです。まだ``role = "dut"``を指定した検出器がなければ、Step 3で作った``template_align.conf``(アライメント後のgeometryファイル)を開いて、評価したい検出器の``role``に``"dut"``を追加(``reference``ではない検出器に対して)してから、``detectors_file``にそのファイルを指定してください。なお、Analysisステップではgeometryを更新しないので、``detectors_file_updated``の行はこのファイルにはありません。
+**Let's look back at Step 1 here.** The only rule set in Step 1 was "exactly one ``reference``"; nothing was said about assigning ``dut``. To run this analysis step, you will want to evaluate the performance of one of the three planes as the ``dut``. If no detector has ``role = "dut"`` yet, open the ``template_align.conf`` you made in Step 3 (the geometry file after alignment), add ``"dut"`` to the ``role`` of the detector you want to evaluate (one that is not the ``reference``), and then give that file as ``detectors_file``. Note that the analysis step does not update the geometry, so this file has no ``detectors_file_updated`` line.
 
-空欄を埋めていきましょう。
+Let's fill in the blanks.
 
 **1. ``detectors_file``**
 <br>
-上で説明した通り、``role = "dut"``を追加したAlignment後のgeometryファイル(例: ``"../geometry/template_align.conf"``)を指定します。
+As explained above, give the geometry file after alignment to which you added ``role = "dut"`` (e.g. ``"../geometry/template_align.conf"``).
 
-**2. ``detector_names``**(``EventLoaderMALTA``)
+**2. ``detector_names``** (``EventLoaderMALTA``)
 <br>
-これまでと同様に``"MALTA_0", "MALTA_1", "MALTA_2"``を指定します。
+As before, give ``"MALTA_0", "MALTA_1", "MALTA_2"``.
 
 **3. ``run_number``**
 <br>
-解析したいランの番号を指定します。Alignmentまでと同じランでも、それとは別に用意された解析用のランでも構いません。
+The number of the run you want to analyse. It can be the same run as up to the alignment, or a separate run prepared for the analysis.
 
-**4. ``charge_weighting``**(``Clustering4D``)
+**4. ``charge_weighting``** (``Clustering4D``)
 <br>
-これまでと同じ考え方で決めてください。
+Decide with the same reasoning as before.
 
-**5. ``max_clusters_per_plane``**(``FilterEvents``)
+**5. ``max_clusters_per_plane``** (``FilterEvents``)
 <br>
-1つのイベントの中で、1枚の検出器あたり許容するクラスター数の上限です。あまりに多くのクラスターがある(ノイズの多い)イベントは解析から除外するためのカットです。ビームの強度や検出器のノイズレベルを見ながら、妥当な上限値を決めて書き込んでください。
+The maximum number of clusters allowed per detector in one event. This cut removes events with far too many clusters (noisy events) from the analysis. Look at the beam intensity and the noise level of the detectors, and write a reasonable upper limit.
 
-**6. ``track_model``**(``Tracking4D``)
+**6. ``track_model``** (``Tracking4D``)
 <br>
-Step 3のときと同様に、``"straightline"``か``"gbl"``を指定します。
+As in Step 3, give ``"straightline"`` or ``"gbl"``.
 
-**7. ``require_detectors``**(``Tracking4D``)
+**7. ``require_detectors``** (``Tracking4D``)
 <br>
-Step 3と同じ考え方ですが、ここではDUTに指定した検出器は``exclude_dut``でトラッキングから除外されるため、DUT自身を必須検出器に含めても意味がないことに注意してください。DUTではない残りの検出器から選んで指定しましょう。
+The same idea as in Step 3, but note that the detector set as DUT is excluded from tracking by ``exclude_dut``, so there is no point in including the DUT itself among the required detectors. Choose from the remaining, non-DUT detectors.
 
-**8. ``exclude_dut``**(``Tracking4D``)
+**8. ``exclude_dut``** (``Tracking4D``)
 <br>
-DUTをトラック生成に使うかどうかのオプションです。今回はDUTの効率を「DUTを使わずに作った独立なトラック」と比較して評価したいので、``true``にしてください。
+Whether the DUT is used to build tracks. This time we want to evaluate the efficiency of the DUT against "independent tracks built without the DUT", so set it to ``true``.
 
-**9. ``min_hits_on_track``**(``Tracking4D``)
+**9. ``min_hits_on_track``** (``Tracking4D``)
 <br>
-``exclude_dut = true``にすると、3枚のうち1枚(DUT)はトラック生成に使われなくなるので、トラックに使える検出器は残りの2枚だけになります。つまりStep 3のときとは条件が変わり、指定できる値は**2以下**になります。基本的には残った2枚両方にヒットを要求する``2``にするのが良いでしょう。
+With ``exclude_dut = true``, one of the three planes (the DUT) is no longer used to build tracks, so only the remaining two detectors can be used for the track. The situation is different from Step 3, and the value you can give is **2 or less**. Normally it is best to use ``2``, requiring hits on both remaining planes.
 
-**10. ``spatial_cut_abs``**(``DUTAssociation``)
+**10. ``spatial_cut_abs``** (``DUTAssociation``)
 <br>
-``um, um``の部分に、トラックとDUTクラスターを対応付ける際の位置の許容範囲(X, Y)を単位付きで書き込みます。あまり小さいと本当は対応するはずのクラスターを取りこぼし、大きすぎると関係のないクラスターまで対応付けてしまいます。目安として、geometryファイルで設定した``pixel_pitch``の数倍程度から試してみるとよいでしょう。
+In the ``um, um`` part, write (with units) the allowed position window (X, Y) for associating tracks with DUT clusters. Too small, and you lose clusters that really belong to the track; too large, and you associate unrelated clusters too. As a starting point, try a few times the ``pixel_pitch`` you set in the geometry file.
 
-### 実行して確認する
+### Running and checking
 
 ```
 corry -c template_analysis.conf
 ```
 
-実行が終わったら``template_analysis.root``をROOTで開き、``AnalysisEfficiency``フォルダの中にある効率(efficiency)のヒストグラムやグラフを確認してみましょう。DUTの有感領域内でおおむね高い効率(理想的には100%に近い値)が出ていれば、ここまでのgeometry作成・Prealignment・Alignメントがすべて正しくできていた証拠になります。逆に効率が低い場合は、``spatial_cut_abs``などのカット条件や、これまでのステップの設定(特にgeometryやAlignmentの精度)を見直してみてください。
+When it has finished, open ``template_analysis.root`` with ROOT and look at the efficiency histograms and graphs in the ``AnalysisEfficiency`` folder. If the efficiency is generally high inside the sensitive area of the DUT (ideally close to 100%), that is evidence that the geometry creation, prealignment and alignment were all done correctly. If the efficiency is low, revisit the cut conditions such as ``spatial_cut_abs`` and the settings of the previous steps (especially the accuracy of the geometry and the alignment).
+
+## Step 5 &emsp;Telescope resolution with MC truth (simulated data)
+
+In Step 4 you could look at the DUT residual (track − DUT cluster), but its width mixes two things: how precisely the DUT measures the hit, and how precisely the telescope predicts the track position at the DUT (the *telescope resolution*). With real data there is no way to separate them, because nobody knows where the particle really went. With simulated data we do know: Allpix Squared keeps the true trajectory of every particle (the MC truth). The ``AnalysisTelescope`` module compares the reconstructed tracks with this truth and gives the telescope resolution directly.
+
+This step needs the output of the Allpix Squared school (``../../allpix-squard``), so do that school first. There, ``[CorryvreckanWriter]`` with ``output_mctruth = true`` writes two files into this directory:
+
+- ``data/corryvreckan_Tel_3GeV_3.root``: the simulated hits **together with the MC truth** (``MCParticle`` objects).
+- ``geometry/corryvreckan_Tel_3GeV_3.conf``: a geometry file with the **true** positions and orientations of the detectors, including the misalignment you put into ``3malta.conf``.
+
+Two differences from the previous steps follow from this:
+
+- The data is not read with ``EventLoaderMALTA`` but with ``FileReader``. The MALTA2 raw-data format (``run_XXXXXX_N.root``) has no place for the MC truth; Corryvreckan's own format does.
+- No prealignment or alignment is needed: the geometry file already contains the exact positions. The detector names are the ones used in the Allpix Squared geometry (``MALTA2_0``, ``MALTA2_1``, ``MALTA2_2``), not ``MALTA_0`` etc.
+
+Simulate enough events: only about a fifth of the simulated events actually hit the telescope, so with ``number_of_events = 10000`` you get about 2000 tracks.
+
+Move to the working directory with
+```
+cd ~/school/corryvreckan/training/config
+```
+<br>
+and open ``template_mctruth.conf``.
+
+**1. ``detectors_file``**
+<br>
+The geometry file written by ``CorryvreckanWriter`` (e.g. ``"../geometry/corryvreckan_Tel_3GeV_3.conf"``). Open it once and check which detector is the ``reference`` and which is the ``dut``; they come from ``reference`` and ``dut`` in ``[CorryvreckanWriter]``.
+
+**2. ``file_name``** (``FileReader``)
+<br>
+The data file written by ``CorryvreckanWriter`` (e.g. ``"../data/corryvreckan_Tel_3GeV_3.root"``).
+
+**3. ``include``** (``FileReader``)
+<br>
+Which kinds of objects to read from the file. You need the event information (``"Event"``), the pixel hits (``"Pixel"``) and the MC truth (``"MCParticle"``). Without ``"MCParticle"``, ``AnalysisTelescope`` has nothing to compare the tracks with.
+
+**4. ``charge_weighting``** (``Clustering4D``)
+<br>
+The same reasoning as in the previous steps: the simulation writes the hits like MALTA2 does, without useful charge information.
+
+**5. ``track_model``** (``Tracking4D``)
+<br>
+Start with ``"straightline"``. Afterwards, try ``"gbl"`` as well and compare (see below).
+
+**6. ``require_detectors``, ``min_hits_on_track``, ``exclude_dut``** (``Tracking4D``)
+<br>
+The same situation as in Step 4: the DUT must not be used to build the tracks, so the tracks are made from the two other planes, and both are required. Use the names ``MALTA2_n`` from the geometry file.
+
+``momentum = 3GeV`` is already filled in. It is only used by ``"gbl"``, which needs the beam momentum to calculate the multiple scattering.
+
+### Running and checking
+
+```
+corry -c template_mctruth.conf
+```
+
+Open ``../output/template_mctruth.root`` with ROOT (``new TBrowser``) and look at the folder ``AnalysisTelescope``:
+
+| Histogram | Meaning |
+| --- | --- |
+| ``MALTA2_1/telescopeResolutionX``, ``Y`` | track − truth at the DUT: **the telescope resolution** |
+| ``MALTA2_0/residualX_MC_local``, ``Y`` (and ``MALTA2_2``) | cluster − truth on a telescope plane: the intrinsic resolution of a single MALTA2 plane |
+| ``MALTA2_0/residualX_MC_global``, ``Y`` (and ``MALTA2_2``) | track − truth on a telescope plane |
+
+All of them are in mm. Things to check and think about:
+
+- **Intrinsic resolution of one plane.** ``residualX_MC_local`` should have a width of roughly 11 µm. Compare this with the ``spatial_resolution`` = ``pixel_pitch / sqrt(12)`` you calculated in Step 1. Why are they close? (Most clusters are a single pixel, and then the only information is "the particle was somewhere inside this pixel".)
+- **Telescope resolution at the DUT.** ``telescopeResolutionX`` should be narrower, about 8 µm. The DUT sits half-way between the two telescope planes, so the track position there is the average of two measurements, and the error shrinks by about ``1/sqrt(2)``. Check this with your numbers.
+- **Track − truth on the telescope planes.** You will find that ``residualX_MC_global`` is identical to ``residualX_MC_local``. A straight line through two points passes exactly through both points, so the track cannot be better than the clusters it was built from. With more telescope planes the track would be better than a single plane.
+- **straightline vs. gbl.** Run once more with ``track_model = "gbl"`` (e.g. ``corry -c template_mctruth.conf -o Tracking4D.track_model=gbl -o histogram_file=template_mctruth_gbl.root``). The result is the same. GBL corrects for multiple scattering by fitting a kink at each plane, but a kink can only be determined if there are measurements after it. With just two measured planes there is no information to determine any kink, so GBL ends up drawing the same straight line.
+- **Back to real data.** Take the DUT residual width from Step 4 (``AnalysisDUT``). It combines the two effects as ``sigma_residual^2 = sigma_DUT^2 + sigma_telescope^2``. With the telescope resolution from this step, estimate the DUT's own resolution from the residual.
+
+For reference, with 10000 simulated events the solution gives about 2000 tracks, a single-plane intrinsic resolution of about 11.5 µm and a telescope resolution at the DUT of about 7.8 µm, for both ``straightline`` and ``gbl``.
 
 ---
 
-お疲れ様でした!これでMALTA2のデータをCorryvreckanで読み込み、geometryの作成からPrealignment、Alignment、そして最後にDUTの効率評価までの一連の流れを一通り体験したことになります。
+Well done! You have now gone through the whole flow: reading MALTA2 data into Corryvreckan, creating the geometry, prealignment, alignment, measuring the efficiency of the DUT, and finally determining the telescope resolution from simulation.
 
-今回のテンプレートで使ったモジュールはCorryvreckanのごく一部でしかありません。公式マニュアル(特にModulesの章)には、マスキングやROIの設定、タイムウォーク補正、オンラインモニタリングなど、他にもたくさんのモジュールが載っているので、自分のやりたい解析に合わせて探してみてください。
+The modules used in these templates are only a small part of Corryvreckan. The official manual (especially the Modules chapter) describes many other modules, for masking and ROI settings, time-walk correction, online monitoring and more, so look for the ones that fit the analysis you want to do.
 
-また、既存のモジュールだけで足りない場合は、自分でモジュールを作ってしまうという手もあります。例えば今回使った``EventLoaderMALTA``は、MALTA2の生データをCorryvreckanに読み込ませるために独自に作られたモジュールです。他にも、中間状態のヒストグラムやオブジェクトの中身をその場で覗き見るためのデバッグ用モジュールを自作しておくと、解析がうまくいかないときの原因調査がぐっと楽になります。モジュールの作り方は公式マニュアルのDevelopment/Modulesの章にまとまっているので、興味があれば挑戦してみてください。
+If the existing modules are not enough, you can also write your own module. For example, ``EventLoaderMALTA``, which we used here, was written specifically to read MALTA2 raw data into Corryvreckan. It is also very helpful to write your own debugging modules that let you look into intermediate histograms or objects on the spot; they make it much easier to find the cause when an analysis does not work. How to write modules is described in the Development/Modules chapter of the official manual, so give it a try if you are interested.
 
-分からないことがあれば、最初に書いた通り hnakamura@quark.hiroshima-u.ac.jp まで気軽に連絡してください。
+If anything is unclear, as written at the beginning, feel free to contact hnakamura@quark.hiroshima-u.ac.jp.

@@ -1,54 +1,53 @@
 # MALTA2 School
 
-このリポジトリには、MALTA2 telescopeを題材にした2つのスクールがあります。
+This repository contains two schools built around the MALTA2 telescope.
 
-- **[corryvreckan](corryvreckan/)**: MALTA2のテストビーム実データをCorryvreckanで解析する演習。
-- **[allpix-squard](allpix-squard/)**: Allpix Squaredを使って、実データと同じデータ構造を持つシミュレーションデータを自分で作る演習。作ったデータはそのままcorryvreckanの演習にも使えます。
+- **[corryvreckan](corryvreckan/)**: Exercises on analysing real MALTA2 test-beam data with Corryvreckan.
+- **[allpix-squard](allpix-squard/)**: Exercises on producing your own simulated data with Allpix Squared, in exactly the same data format as the real data. The data you make here can be used directly in the corryvreckan exercises as well.
 
-どちらから始めても構いませんが、初めての場合はまずCorryvreckanのインストールに進んで実データの解析を体験し、その後にallpix-squardでシミュレーション側も体験するのがおすすめです。
+You can start with either one. If this is your first time, we recommend installing Corryvreckan first and trying the analysis of real data, then moving on to allpix-squard to try the simulation side.
 
 # MALTA2 Corryvreckan School
 
-このディレクトリでは、MALTA2のテストビームデータをCorryvreckanで解析する演習を行います。まずは解析ソフトウェアであるCorryvreckanのインストールから始めましょう。
+In this directory, you will analyse MALTA2 test-beam data with Corryvreckan. Let's start by installing the analysis software, Corryvreckan.
 
-## Step 0 &emsp;Corryvreckanのインストール
+## Step 0 &emsp;Installing Corryvreckan
 
-### 1. Corryvreckan本体をclone
+### 1. Clone Corryvreckan
 
-インストールしたい自分のPC上のディレクトリに``cd``して、そこでCorryvreckan本体をcloneします。
+``cd`` to the directory on your PC where you want to install it, and clone Corryvreckan there.
 
 ```
 git clone https://gitlab.cern.ch/corryvreckan/corryvreckan.git
 ```
 
-### 2. ``corry``コマンドのエイリアス設定
+### 2. Set an alias for the ``corry`` command
 
-``corry``コマンドを毎回フルパスで打たなくていいように、エイリアスを設定します。
+Set an alias so that you do not have to type the full path of the ``corry`` command every time.
 
 ```
 alias corry="~/corryvreckan/bin/corry"
 ```
 <br>
-このままターミナルに打つだけだと、ターミナルを閉じるたびに設定が消えてしまいます。次回以降も``corry``コマンドをそのまま使えるように、``~/.bashrc``(``zsh``を使っている場合は``~/.zshrc``)の末尾に上記の行を追記して、
+If you only type this in the terminal, the setting is lost every time you close the terminal. To keep using the ``corry`` command in future sessions, add the line above to the end of ``~/.bashrc`` (``~/.zshrc`` if you use ``zsh``), and apply it with
 
 ```
 source ~/.bashrc
 ```
 <br>
-で設定を反映させておきましょう。
 
-### 3. MALTA2用モジュールをclone
+### 3. Clone the MALTA2 module
 
-Corryvreckanは標準では色々な検出器には対応していますが、MALTA2の生データを読み込むための``EventLoaderMALTA``モジュールは標準では入っていません。これは今回のためにMALTA2をCorryvreckanにインポートできるように作られた自作モジュールなので、別途cloneして追加します。
+Corryvreckan supports many detectors out of the box, but it does not include the ``EventLoaderMALTA`` module, which reads MALTA2 raw data. This is a custom module written so that MALTA2 data can be imported into Corryvreckan, so clone it and add it separately.
 
 ```
 cd ~/corryvreckan/src/modules
 git clone https://github.com/hinallingham/CorryvreckanMALTALoadModule.git
 ```
 
-### 4. ビルド & インストール
+### 4. Build & install
 
-モジュールを追加できたら、Corryvreckan本体をビルドします。新しく追加したモジュールもこの時に一緒に取り込まれるので、モジュールのcloneが終わってから実行してください。
+Once the module is in place, build Corryvreckan. The newly added module is compiled together with it at this point, so run this only after you have cloned the module.
 
 ```
 cd ~/corryvreckan
@@ -58,56 +57,55 @@ make
 make install
 ```
 <br>
-エラーなく``make install``まで完了すれば、環境構築は完了です。
+If everything up to ``make install`` finishes without errors, your environment is ready.
 
-## 次のステップ
+## Next steps
 
-環境構築ができたら、``corryvreckan/training``ディレクトリにある[README](corryvreckan/training/README.md)を見ながら演習を進めてください。geometryファイルの作り方から、Prealignment、Alignment、最後にDUTの効率評価まで、一通りの解析の流れを体験できます。
+Once your environment is set up, work through the exercises following the [README](corryvreckan/training/README.md) in the ``corryvreckan/training`` directory. You will go through the whole analysis flow: writing a geometry file, prealignment, alignment, and finally measuring the efficiency of the DUT.
 
-分からないことがあれば hnakamura@quark.hiroshima-u.ac.jp まで気軽に連絡してください。
+If anything is unclear, feel free to contact hnakamura@quark.hiroshima-u.ac.jp.
 
 # MALTA2 Allpix Squared School
 
-このディレクトリでは、``allpix``を使用したMALTA2 telescopeのシミュレーションの扱い方を解説していきます。Corryvreckanのスクールが実データの解析だったのに対して、こちらは**実データと同じデータ構造を持つシミュレーションデータを自分で作る**ことが目標です。まずはシミュレーションソフトウェアであるAllpix Squaredのインストールから始めましょう。
+This directory explains how to simulate the MALTA2 telescope with ``allpix``. While the Corryvreckan school is about analysing real data, the goal here is to **produce your own simulated data with the same data format as the real data**. Let's start by installing the simulation software, Allpix Squared.
 
-## Step 0 &emsp;Allpix Squaredのインストール
+## Step 0 &emsp;Installing Allpix Squared
 
-### 1. Allpix Squared本体をclone
+### 1. Clone Allpix Squared
 
-インストールしたい自分のPC上のディレクトリに``cd``して、そこでAllpix Squared本体をcloneします。
+``cd`` to the directory on your PC where you want to install it, and clone Allpix Squared there.
 
 ```
 git clone https://gitlab.cern.ch/allpix-squared/allpix-squared.git
 ```
 
-### 2. ``allpix``コマンドのエイリアス設定
+### 2. Set an alias for the ``allpix`` command
 
-``allpix``コマンドを毎回フルパスで打たなくていいように、エイリアスを設定します。
+Set an alias so that you do not have to type the full path of the ``allpix`` command every time.
 
 ```
 alias allpix="~/allpix-squared/bin/allpix"
 ```
 <br>
-このままターミナルに打つだけだと、ターミナルを閉じるたびに設定が消えてしまいます。次回以降も``allpix``コマンドをそのまま使えるように、``~/.bashrc``(``zsh``を使っている場合は``~/.zshrc``)の末尾に上記の行を追記して、
+If you only type this in the terminal, the setting is lost every time you close the terminal. To keep using the ``allpix`` command in future sessions, add the line above to the end of ``~/.bashrc`` (``~/.zshrc`` if you use ``zsh``), and apply it with
 
 ```
 source ~/.bashrc
 ```
 <br>
-で設定を反映させておきましょう。
 
-### 3. MALTA2用モジュールをclone
+### 3. Clone the MALTA2 module
 
-Allpix Squaredは標準では色々な検出器のシミュレーションに対応していますが、シミュレーション結果を実際のMALTA2 DAQ(MaltaMultiDAQ)と同じデータ構造で書き出すための``Malta2TreeWriter``モジュールは標準では入っていません。これは今回のために作られた自作モジュールなので、別途cloneして追加します。
+Allpix Squared can simulate many detectors out of the box, but it does not include the ``Malta2TreeWriter`` module, which writes the simulation output in the same data format as the real MALTA2 DAQ (MaltaMultiDAQ). This is a custom module written for this school, so clone it and add it separately.
 
 ```
 cd ~/allpix-squared/src/modules
 git clone git@github.com:hinallingham/Allpix2_likeMALTA2Behavior.git Malta2TreeWriter
 ```
 
-### 4. ビルド & インストール
+### 4. Build & install
 
-モジュールを追加できたら、Allpix Squared本体をビルドします。新しく追加したモジュールもこの時に一緒に取り込まれるので、モジュールのcloneが終わってから実行してください。Geant4とROOTのインストールが事前に必要です。
+Once the module is in place, build Allpix Squared. The newly added module is compiled together with it at this point, so run this only after you have cloned the module. Geant4 and ROOT must be installed beforehand.
 
 ```
 cd ~/allpix-squared
@@ -117,12 +115,12 @@ make
 make install
 ```
 <br>
-エラーなく``make install``まで完了すれば、環境構築は完了です。
+If everything up to ``make install`` finishes without errors, your environment is ready.
 
-## 次のステップ
+## Next steps
 
-環境構築ができたら、``allpix-squard/training``ディレクトリにある[README](allpix-squard/training/README.md)を見ながら演習を進めてください。検出器モデルの作り方から、geometryの作成、ビームと物理過程の設定、センサー内の電荷輸送とデジタイズ、そして最後にCorryvreckan向けの出力までの一連の流れを体験できます。
+Once your environment is set up, work through the exercises following the [README](allpix-squard/training/README.md) in the ``allpix-squard/training`` directory. You will go through the whole simulation chain: creating a detector model, building the geometry, setting up the beam and the physics processes, charge transport and digitisation in the sensor, and finally the output for Corryvreckan.
 
-作ったシミュレーションデータは、そのまま``corryvreckan/training``の演習にも使えます。実データの代わりに自分で作ったデータでPrealignment・Alignmentを試して、geometryに仕込んだmisalignmentの値をどれだけ正しく復元できるか確認してみるのもおすすめです。
+The simulated data you produce can be used directly in the ``corryvreckan/training`` exercises. We also recommend running prealignment and alignment on your own data instead of the real data, and checking how well they recover the misalignment you put into the geometry.
 
-分からないことがあれば hnakamura@quark.hiroshima-u.ac.jp まで気軽に連絡してください。
+If anything is unclear, feel free to contact hnakamura@quark.hiroshima-u.ac.jp.

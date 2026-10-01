@@ -1,181 +1,183 @@
 # MALTA2 Allpix Squared School
 
-最初に、このREADMEを読みながら``../school/allpix-squard/training``の``model``、``geometry``、``config``の空白になっているパラメータに答えを記入してください。また、このREADMEでは補うことができないこともあるのでAllpix Squaredの公式マニュアルを辞書代わりに読むのもいいかもしれません。分からないことがあれば hnakamura@quark.hiroshima-u.ac.jp に連絡してください。
+First, while reading this README, fill in the blank parameters in the ``model``, ``geometry`` and ``config`` files in ``../school/allpix-squard/training``. Some things cannot be covered in this README, so it is also a good idea to use the official Allpix Squared manual as a reference. If anything is unclear, contact hnakamura@quark.hiroshima-u.ac.jp.
 
-Corryvreckanのスクール(``../corryvreckan``)では、実際にビームテストで取得したMALTA2の実データを解析しました。今回のAllpix Squaredのスクールでは逆に、**実データと同じデータ構造を持つシミュレーションデータを自分で作る**ことを目標にします。Allpix Squaredは、検出器にどんな粒子がどう当たり、センサーの中でどう電荷が集められ、最終的にどんなピクセルヒットになるかをGeant4ベースでシミュレーションするソフトウェアです。作ったシミュレーションデータは、そのままCorryvreckanスクールのtraining用データとしても使えます。
+In the Corryvreckan school (``../corryvreckan``), you analysed real MALTA2 data taken at a beam test. In this Allpix Squared school we go the other way: the goal is to **produce your own simulated data with the same data format as the real data**. Allpix Squared is a Geant4-based software that simulates which particles hit the detector and how, how the charge is collected inside the sensor, and what pixel hits come out in the end. The simulated data you produce can also be used directly as training data for the Corryvreckan school.
 
-## Step 1 &emsp;検出器モデルの作り方
+## Step 1 &emsp;Creating the detector model
 
-Corryvreckanのgeometryファイルでは、検出器を``pixel_pitch``や``number_of_pixels``といった数値だけで扱っていました。Allpix Squaredではその一歩手前、**検出器そのものがどんな物質でできていて、どんな形をしているか**を定義する必要があります。これが検出器モデル(model)ファイルです。
+In the Corryvreckan geometry file, a detector was described only by numbers such as ``pixel_pitch`` and ``number_of_pixels``. In Allpix Squared you have to go one step further back and define **what the detector itself is made of and what shape it has**. This is the detector model file.
 
-まず
+First, move to the working directory with
 <br>
 ```
 cd ~/school/allpix-squard/training/model
 ```
 <br>
-で作業場に移動します。このディレクトリの中に``MALTA2.conf``というファイルがあると思うのでそれを開きます。
+In this directory you should find a file called ``MALTA2.conf``. Open it.
 
-modelファイルはgeometryファイルと違って検出器ごとのセクション分けはなく、ファイル全体で1つの検出器の種類(モデル)を定義します。``[implant]``、``[support]``のようなセクションは、センサーの中の特定の構造(電荷を集める領域や、支持基板)を表しています。
+Unlike the geometry file, the model file is not split into sections per detector: the whole file defines one detector type (model). Sections such as ``[implant]`` and ``[support]`` describe specific structures of the sensor (the charge-collecting region and the support board).
 
-``MALTA2.conf``の中で既に埋まっているパラメータの意味も含めて、一通り整理すると以下のようになります。
+Including the parameters that are already filled in ``MALTA2.conf``, the parameters are summarised below.
 
-| パラメータ | 意味 |
+| Parameter | Meaning |
 | --- | --- |
-| ``type`` | センサーの構造の種類。モノリシック(センサーと読み出し回路が同じ基板上にある)な検出器なら``"monolithic"``を使います。 |
-| ``geometry`` | ピクセル検出器なら``"pixel"``。 |
-| ``number_of_pixels`` | ピクセル数(column方向, row方向の2成分)。 |
-| ``pixel_size`` | 1ピクセルのサイズ(column方向, row方向の2成分)。 |
-| ``sensor_thickness`` | センサー(電荷を集める活性層)の厚み。 |
-| ``sensor_excess_top/bottom/left/right`` | ピクセル行列の端から、センサーの物理的な端までの余白。 |
-| ``chip_thickness`` | 読み出しチップの厚み(モノリシックでない検出器で使用。ここではコメントアウトされています)。 |
-| ``[implant]`` | ピクセルごとに電荷を実際に集める領域(インプラント)の形と大きさ。 |
-| ``[support]`` | センサーを支えるPCBなどの支持材の情報。トラックが通過する材質量(多重散乱)にも影響します。 |
+| ``type`` | Type of sensor structure. For a monolithic detector (sensor and readout circuit on the same substrate), use ``"monolithic"``. |
+| ``geometry`` | ``"pixel"`` for a pixel detector. |
+| ``number_of_pixels`` | Number of pixels (two components: column direction, row direction). |
+| ``pixel_size`` | Size of one pixel (two components: column direction, row direction). |
+| ``sensor_thickness`` | Thickness of the sensor (the active layer that collects charge). |
+| ``sensor_excess_top/bottom/left/right`` | Margin from the edge of the pixel matrix to the physical edge of the sensor. |
+| ``chip_thickness`` | Thickness of the readout chip (used for non-monolithic detectors; commented out here). |
+| ``[implant]`` | Shape and size of the region (implant) in each pixel that actually collects the charge. |
+| ``[support]`` | Information on support material such as the PCB holding the sensor. It also affects the material crossed by the tracks (multiple scattering). |
 
-ここで、``MALTA2.conf``の中の空欄になっているパラメータを一つずつ見ていきましょう。
+Now let's go through the blank parameters in ``MALTA2.conf`` one by one.
 
-**1. ``number_of_pixels``、``pixel_size``**
+**1. ``number_of_pixels``, ``pixel_size``**
 <br>
-Corryvreckanのスクールで既に``pixel_pitch``と``number_of_pixels``をMALTA2チップのデータシートから調べたはずです。それと同じ値を、それぞれ``column方向の値 row方向の値``の順に(こちらはカンマではなくスペース区切りであることに注意)単位付きで書き込んでください。
+In the Corryvreckan school you should already have looked up ``pixel_pitch`` and ``number_of_pixels`` in the MALTA2 chip datasheet. Write the same values, in the order ``column value row value`` (note that here they are separated by a space, not a comma), with units.
 
 **2. ``sensor_thickness``**
 <br>
-MALTA2センサーの活性層(電荷を収集する部分)の厚みです。MALTA2はCMOSプロセスで作られたモノリシックセンサーで、薄いエピタキシャル層(epitaxial layer)を使っています。データシートや仕様書を調べて、適切な値(``um``単位)を書き込んでください。この値が大きいほど1粒子あたりに落とすエネルギー(電荷)は大きくなりますが、その分センサー自体の材質量も増えて多重散乱も大きくなる、というトレードオフがあることも覚えておいてください。
+The thickness of the active layer (the part that collects charge) of the MALTA2 sensor. MALTA2 is a monolithic sensor made in a CMOS process, and it uses a thin epitaxial layer. Look it up in the datasheet or specification, and write an appropriate value (in ``um``). Keep in mind the trade-off: the larger this value, the more energy (charge) each particle deposits, but the more material the sensor itself has, so multiple scattering also increases.
 
-全ての空欄を埋め終わったら、``MALTA2.conf``を保存してStep 2に進みましょう。
+When all the blanks are filled, save ``MALTA2.conf`` and go on to Step 2.
 
-## Step 2 &emsp;Geometryの作り方
+## Step 2 &emsp;Creating the geometry
 
-検出器モデルができたので、次はその検出器を実験室のどこに、どんな向きで置くかを定義します。これはCorryvreckanのgeometryファイルとほぼ同じ考え方ですが、Allpix Squared側では実際にシミュレーションで使う「真の」位置・角度を定義する点が違います。この真の位置に、後で(自分が)Corryvreckanのアライメントで復元することになる小さなズレ(misalignment)をあらかじめ仕込んでおく、というのが今回のシミュレーションの狙いです。
+Now that the detector model exists, the next step is to define where in the lab, and in which orientation, the detectors are placed. The idea is almost the same as for the Corryvreckan geometry file, with one difference: on the Allpix Squared side you define the "true" positions and angles that are actually used in the simulation. The aim of this simulation is to put small offsets (misalignment) into these true positions beforehand, which you will later recover yourself with the Corryvreckan alignment.
 
+Move to the working directory with
 ```
 cd ~/school/allpix-squard/training/geometry
 ```
 <br>
-で作業場に移動し、``3malta.conf``を開きます。
+and open ``3malta.conf``.
 
-``[MALTA2_0]``、``[MALTA2_1]``、``[MALTA2_2]``という3つのセクションがあり、それぞれ``position``のZ成分だけが空欄になっていることに気づくと思います。X, Y成分にはすでに小さな値(``0.052um``や``145.28um``など)が入っていますが、これは意図的に仕込まれた微小なmisalignmentなので、そのままにしておいてください。``orientation``も同様に、微小な傾きのmisalignmentが既に入っています。
+You will notice three sections, ``[MALTA2_0]``, ``[MALTA2_1]`` and ``[MALTA2_2]``, in each of which only the Z component of ``position`` is blank. The X and Y components already contain small values (``0.052um``, ``145.28um``, ...). These are a tiny misalignment put in on purpose, so leave them as they are. Likewise, ``orientation`` already contains a tiny misalignment in the tilts.
 
-``[MALTA2_2]``の``position``は既に``-185.63um,124.07um,2.54cm``と、Z成分まで埋まっています。Corryvreckanのスクールで学んだのと同じように、3枚のMALTAセンサーが実際にビームライン上でどのように並んでいるか(間隔やどこを原点にするか)を思い出して、``[MALTA2_0]``と``[MALTA2_1]``の``position``のZ成分を埋めてください。コメントアウトされている``#position = 0um, 0um, ...``の行が、misalignmentを含まない「理想的な」位置のヒントになっています。
+The ``position`` of ``[MALTA2_2]`` is already filled in, Z component included, as ``-185.63um,124.07um,2.54cm``. As you learned in the Corryvreckan school, recall how the three MALTA sensors are actually arranged along the beam line (their spacing, and where to put the origin), and fill in the Z component of ``position`` for ``[MALTA2_0]`` and ``[MALTA2_1]``. The commented-out ``#position = 0um, 0um, ...`` lines give a hint for the "ideal" positions without misalignment.
 
-全ての空欄を埋め終わったら、``3malta.conf``を保存してStep 3に進みましょう。
+When all the blanks are filled, save ``3malta.conf`` and go on to Step 3.
 
-## Step 3 &emsp;ビームと物理過程の設定
+## Step 3 &emsp;Setting up the beam and the physics processes
 
-ここからは``config/Allpix_tel_3malta.conf``を編集していきます。このファイルが、シミュレーション全体の流れ(モジュールのパイプライン)を定義するメインの設定ファイルです。
+From here on, you edit ``config/Allpix_tel_3malta.conf``. This is the main configuration file that defines the flow of the whole simulation (the module pipeline).
 
+Move to the working directory with
 ```
 cd ~/school/allpix-squard/training/config
 ```
 <br>
-で作業場に移動し、``Allpix_tel_3malta.conf``を開きます。
+and open ``Allpix_tel_3malta.conf``.
 
-まず``[Allpix]``セクションと``[DepositionGeant4]``セクションを見てみましょう。``[Allpix]``はシミュレーション全体の設定、``[DepositionGeant4]``はGeant4を使ってビーム粒子を実際に検出器に打ち込み、エネルギーを落とす(deposit)過程を担当するモジュールです。
+First, look at the ``[Allpix]`` and ``[DepositionGeant4]`` sections. ``[Allpix]`` holds the settings for the whole simulation, and ``[DepositionGeant4]`` is the module that uses Geant4 to shoot beam particles into the detectors and handle the energy deposition.
 
-| パラメータ | 意味 |
+| Parameter | Meaning |
 | --- | --- |
-| ``model_paths`` | Step 1で作った検出器モデルファイルが入っているディレクトリへのパス。 |
-| ``detectors_file`` | Step 2で作ったgeometryファイルへのパス。 |
-| ``number_of_events`` | シミュレーションするイベント(粒子)の数。 |
-| ``multithreading``、``workers`` | 並列処理の設定。 |
-| ``output_directory``、``root_file`` | Allpix自体の出力先ディレクトリとファイル名。 |
-| ``physics_list`` | Geant4がどの物理過程(電磁相互作用、ハドロン相互作用など)を考慮するかのセット。 |
-| ``particle_type`` | 入射粒子の種類。 |
-| ``source_energy`` | 入射粒子のエネルギー。 |
-| ``source_position`` | ビームが生成される位置(X, Y, Z)。 |
-| ``source_type`` | ビームの空間分布の種類。``"beam"``は指定した位置から特定の方向に細く飛ばすタイプ。 |
-| ``beam_size``、``beam_divergence`` | ビームの広がりと発散角。 |
-| ``beam_direction`` | ビームが進む方向(単位ベクトル)。 |
-| ``number_of_particles`` | 1イベントあたりに発生させる粒子数。 |
+| ``model_paths`` | Path to the directory containing the detector model file you made in Step 1. |
+| ``detectors_file`` | Path to the geometry file you made in Step 2. |
+| ``number_of_events`` | Number of events (particles) to simulate. |
+| ``multithreading``, ``workers`` | Settings for parallel processing. |
+| ``output_directory``, ``root_file`` | Output directory and file name of Allpix itself. |
+| ``physics_list`` | The set of physics processes (electromagnetic interactions, hadronic interactions, ...) that Geant4 takes into account. |
+| ``particle_type`` | Type of the incident particle. |
+| ``source_energy`` | Energy of the incident particle. |
+| ``source_position`` | Position (X, Y, Z) where the beam is generated. |
+| ``source_type`` | Type of spatial distribution of the beam. ``"beam"`` is a narrow beam shot from the given position in a given direction. |
+| ``beam_size``, ``beam_divergence`` | Spread and divergence of the beam. |
+| ``beam_direction`` | Direction in which the beam travels (a unit vector). |
+| ``number_of_particles`` | Number of particles generated per event. |
 
-空欄を一つずつ埋めていきましょう。
+Let's fill in the blanks one by one.
 
-**1. ``model_paths``、``detectors_file``**
+**1. ``model_paths``, ``detectors_file``**
 <br>
-それぞれStep 1、Step 2で作ったファイルへの相対パスを指定します。今のファイル(``training/config/Allpix_tel_3malta.conf``)から見て、``training/model``や``training/geometry``がどこにあるか考えて、パスを書き込んでください。
+Give the relative paths to the files you made in Step 1 and Step 2, respectively. Think about where ``training/model`` and ``training/geometry`` are as seen from the current file (``training/config/Allpix_tel_3malta.conf``), and write the paths.
 
 **2. ``number_of_events``**
 <br>
-今回は動作確認が目的なので、大きすぎない値(数百から数千程度)にしておくと、待ち時間を抑えつつ後で確認するヒストグラムにもある程度の統計を持たせられます。
+This time the goal is to check that everything works, so a moderate value (a few hundred to a few thousand) keeps the waiting time short while still giving the histograms you will check later some statistics.
 
-**3. ``particle_type``、``source_energy``**
+**3. ``particle_type``, ``source_energy``**
 <br>
-Corryvreckanのスクールで扱った実データや、この``school``ディレクトリで繰り返し出てくる``3GeV``というキーワードを思い出してください。MALTA2テレスコープのビームテストで実際に使われている入射粒子の種類とエネルギーを書き込みます(``particle_type``はGeant4の粒子名で、電子なら``"e-"``のように指定します)。
+Recall the real data used in the Corryvreckan school, and the keyword ``3GeV`` that keeps appearing in this ``school`` directory. Write the type and energy of the incident particles actually used in the MALTA2 telescope beam tests (``particle_type`` is the Geant4 particle name, e.g. ``"e-"`` for electrons).
 
 **4. ``source_position``**
 <br>
-既に``0 0``まで書かれていて、Z成分だけが空欄です。ビームがGeometryで定義した3枚の検出器(Z座標はStep 2で``-25.4mm``〜``25.4mm``程度の範囲になっているはずです)に当たる前の、十分手前の位置から出発する必要があります。単位も含めて、適切なZ座標を書き込んでください(例えば``-400mm``のように、検出器より十分手前の値)。
+``0 0`` is already written; only the Z component is blank. The beam must start from a point well upstream of the three detectors defined in the geometry (their Z coordinates should be in the range of about ``-25.4mm`` to ``25.4mm`` after Step 2). Write an appropriate Z coordinate, including the unit (a value well upstream of the detectors, e.g. ``-400mm``).
 
 **5. ``beam_direction``**
 <br>
-ビームが進む方向を単位ベクトルで指定します。Step 2で検出器をZ軸に沿って並べ、``source_position``でビームをZ軸のマイナス側から出発させたので、ビームがどちらの方向(X, Y, Zのどの軸方向)に進めば検出器に当たるか考えて書き込んでください。
+Give the direction of the beam as a unit vector. In Step 2 you placed the detectors along the Z axis, and with ``source_position`` you made the beam start on the negative side of the Z axis. Think about in which direction (along which of the X, Y, Z axes) the beam has to travel to hit the detectors, and write it.
 
-全ての空欄を埋め終わったら、Step 4に進みましょう(まだ実行はしません)。
+When all the blanks are filled, go on to Step 4 (do not run anything yet).
 
-## Step 4 &emsp;センサー内の電荷輸送とデジタイズ
+## Step 4 &emsp;Charge transport in the sensor and digitisation
 
-粒子が検出器に落としたエネルギーは、まだ「シリコンの中にできた電子・正孔対」でしかありません。ここから実際に電極まで電荷を運び(``GenericPropagation``)、ピクセルに電荷を割り振り(``SimpleTransfer``)、電子回路のノイズや閾値を考慮して最終的なヒットに変換する(``DefaultDigitizer``)、という一連の流れがあります。その前段階として、センサー内部の電場(``ElectricFieldReader``)とドーピング分布(``DopingProfileReader``)も必要です。
+The energy deposited by a particle in the detector is still only "electron-hole pairs created in the silicon". From here there is a chain: the charge is carried to the electrodes (``GenericPropagation``), assigned to pixels (``SimpleTransfer``), and finally converted into hits taking the electronics noise and threshold into account (``DefaultDigitizer``). Before that, the electric field inside the sensor (``ElectricFieldReader``) and the doping profile (``DopingProfileReader``) are also needed.
 
-| パラメータ | 意味 |
+| Parameter | Meaning |
 | --- | --- |
-| ``bias_voltage``(``ElectricFieldReader``) | センサーにかける逆バイアス電圧。空乏層を広げ、電荷収集を速くするために必要です。 |
-| ``doping_concentration``(``DopingProfileReader``) | 基板のドーピング濃度。符号がp型/n型を表します。 |
-| ``propagate_electrons``(``GenericPropagation``) | 電子を電荷キャリアとして輸送するかどうか。``false``にすると正孔(hole)側を輸送します。 |
-| ``threshold``(``DefaultDigitizer``) | この電荷量(電子数)を超えたピクセルだけがヒットとして記録されます。 |
-| ``electronics_noise``(``DefaultDigitizer``) | 読み出し回路のノイズの大きさ(電子数換算)。 |
+| ``bias_voltage`` (``ElectricFieldReader``) | Reverse bias voltage applied to the sensor. Needed to widen the depletion region and speed up charge collection. |
+| ``doping_concentration`` (``DopingProfileReader``) | Doping concentration of the substrate. The sign indicates p-type/n-type. |
+| ``propagate_electrons`` (``GenericPropagation``) | Whether electrons are transported as charge carriers. With ``false``, the holes are transported instead. |
+| ``threshold`` (``DefaultDigitizer``) | Only pixels whose charge (number of electrons) exceeds this value are recorded as hits. |
+| ``electronics_noise`` (``DefaultDigitizer``) | Noise of the readout circuit (in number of electrons). |
 
-空欄を一つずつ埋めていきましょう。
+Let's fill in the blanks one by one.
 
 **1. ``bias_voltage``**
 <br>
-逆バイアスなので符号に注意してください。``doping_concentration``が既に負の値(p型基板を表す)になっていることも参考に、適切な符号と大きさ(``V``単位)を考えて書き込んでください。大きすぎると空乏化が過剰になったりセンサーが壊れたりしますし、小さすぎると電荷収集が遅く不完全になります。
+It is a reverse bias, so pay attention to the sign. Also use the fact that ``doping_concentration`` is already negative (meaning a p-type substrate), and think about the right sign and magnitude (in ``V``). Too large a value leads to excessive depletion or can break the sensor; too small a value makes charge collection slow and incomplete.
 
 **2. ``propagate_electrons``**
 <br>
-MALTA2はn-in-p(p型基板の上にn型のインプラントを作る)構造のモノリシックセンサーで、シグナルとして読み出すのは電子側です。``true``/``false``のどちらにすべきか考えて書き込んでください。
+MALTA2 is a monolithic sensor with an n-in-p structure (n-type implants on a p-type substrate), and the signal read out is the electrons. Think about whether this should be ``true`` or ``false``, and write it.
 
-**3. ``threshold``、``electronics_noise``**
+**3. ``threshold``, ``electronics_noise``**
 <br>
-この2つは独立には決められません。``threshold``が``electronics_noise``に対して小さすぎると、ノイズだけでピクセルが閾値を超えてしまい、偽のヒット(ノイズヒット)が大量に発生してしまいます。逆に大きすぎると、本当に粒子が通過したピクセルまで拾えなくなってしまいます。一般的には、閾値をノイズの標準偏差の数倍程度に設定します。この関係を踏まえて、両方とも電子数(``e``)の単位で書き込んでください。
+These two cannot be chosen independently. If ``threshold`` is too small compared with ``electronics_noise``, pixels cross the threshold from noise alone, and you get lots of fake hits (noise hits). If it is too large, you miss even pixels that a particle really passed through. In general, the threshold is set to a few times the standard deviation of the noise. With this relation in mind, write both in units of electrons (``e``).
 
-全ての空欄を埋め終わったら、Step 5に進みましょう。
+When all the blanks are filled, go on to Step 5.
 
-## Step 5 &emsp;出力の設定 — Corryvreckanへのバトンタッチ
+## Step 5 &emsp;Output settings — handing over to Corryvreckan
 
-最後に、シミュレーション結果をどう出力するかを設定します。``[DetectorHistogrammer]``はAllpix自身の確認用プロットを作るモジュールなので、既に全て埋まっています。ここで空欄になっているのは``[Malta2TreeWriter]``と``[CorryvreckanWriter]``です。
+Finally, set up how the simulation results are written out. ``[DetectorHistogrammer]`` is a module that makes check plots for Allpix itself, and it is already completely filled in. The blank ones here are ``[Malta2TreeWriter]`` and ``[CorryvreckanWriter]``.
 
-- ``[Malta2TreeWriter]``: シミュレーション結果を、**実際のMALTA2 DAQが出力するのと同じデータ構造**(``run_XXXXXX_N.root``)で書き出すモジュールです。これがあるおかげで、シミュレーションデータをCorryvreckanの``EventLoaderMALTA``でそのまま読み込めます。
-- ``[CorryvreckanWriter]``: Corryvreckan独自のフォーマット(イベント・ピクセル・MCParticleの情報を含む)で書き出すモジュールです。こちらは``FileReader``モジュールで読み込む形式で、MCの真の情報(飛跡の真値など)も一緒に保存されるので、シミュレーションの答え合わせに使えます。
+- ``[Malta2TreeWriter]``: Writes the simulation results in **the same data format as the real MALTA2 DAQ** (``run_XXXXXX_N.root``). Thanks to this module, the simulated data can be read by Corryvreckan's ``EventLoaderMALTA`` as it is.
+- ``[CorryvreckanWriter]``: Writes in Corryvreckan's own format (with event, pixel and MCParticle information). This format is read with the ``FileReader`` module, and since the MC truth (true trajectories, etc.) is saved as well, it can be used to check the simulation against the true answer.
 
-空欄を一つずつ埋めていきましょう。
+Let's fill in the blanks one by one.
 
-**1. ``run_number``**(``Malta2TreeWriter``)
+**1. ``run_number``** (``Malta2TreeWriter``)
 <br>
-書き出すデータのrun番号です。もしこの後Corryvreckanのtraining用データディレクトリ(``../corryvreckan/training/data``)に実データと混ぜて置くことを考えているなら、既存のrun番号と衝突しない番号を選んでください。
+The run number of the data you write. If you plan to put it together with the real data in the Corryvreckan training data directory (``../corryvreckan/training/data``), choose a number that does not clash with existing run numbers.
 
-**2. ``trigger_detectors``**(``Malta2TreeWriter``)
+**2. ``trigger_detectors``** (``Malta2TreeWriter``)
 <br>
-実際のMALTA2テレスコープでは、3枚のうちどれとどれの同時ヒットをトリガー(データ収集のきっかけ)として使っているか思い出してください。Step 2のgeometryで、DUTの位置に相当するのはどの検出器で、テレスコープの両端(トリガーに使う側)はどれか考えて、2枚の検出器名を``"MALTA2_0", "MALTA2_2"``のように指定してください。
+Recall which two of the three planes are used in coincidence as the trigger (the signal that starts data taking) in the real MALTA2 telescope. Think about which detector corresponds to the DUT position in the Step 2 geometry, and which are the two ends of the telescope (the ones used for the trigger), and give the two detector names, e.g. ``"MALTA2_0", "MALTA2_2"``.
 
-**3. ``file_name``、``geometry_file``**(``CorryvreckanWriter``)
+**3. ``file_name``, ``geometry_file``** (``CorryvreckanWriter``)
 <br>
-出力する``.root``ファイルと、自動生成されるgeometryファイル(``.conf``)の保存先です。Corryvreckanのtrainingディレクトリ(``../../corryvreckan/training``)の中の、それぞれ適切な場所(データはdataディレクトリへ、geometryファイルはgeometryディレクトリへ)を指す相対パスを、今のファイルの場所から考えて書き込んでください。ファイル名は``corryvreckan_Tel_3GeV_3.root`` / ``corryvreckan_Tel_3GeV_3.conf``のように、拡張子以外を揃えておくと分かりやすいです。
+Where to save the output ``.root`` file and the automatically generated geometry file (``.conf``). They should go to the appropriate places in the Corryvreckan training directory (``school/corryvreckan/training``): the data into the data directory, and the geometry file into the geometry directory. Be careful with the starting point of the relative path: unlike ``model_paths`` or ``detectors_file``, these paths are **not** relative to the config file, but to the module's own output directory, ``<output_directory>/CorryvreckanWriter/`` (here ``training/output/CorryvreckanWriter/``). Count how many ``../`` you need from there to reach the ``school`` directory. It is easier to keep track if the file names are the same apart from the extension, e.g. ``corryvreckan_Tel_3GeV_3.root`` / ``corryvreckan_Tel_3GeV_3.conf``. These files are used in Step 5 of the Corryvreckan school to determine the telescope resolution from the MC truth; for that, simulate about ``10000`` events.
 
-**4. ``reference``、``dut``**(``CorryvreckanWriter``)
+**4. ``reference``, ``dut``** (``CorryvreckanWriter``)
 <br>
-これはCorryvreckanのスクールで学んだ``role``の考え方そのものです。3枚のうちどれを``reference``(基準検出器)に、どれを``dut``(解析対象)にするか、Step 2・Step 3で決めたgeometryの並びを踏まえて指定してください。
+This is exactly the ``role`` concept you learned in the Corryvreckan school. Based on the arrangement of the geometry you decided in Step 2 and Step 3, specify which of the three planes is the ``reference`` (the reference detector) and which is the ``dut`` (the object of the analysis).
 
-### 実行して確認する
+### Running and checking
 
-全ての空欄を埋め終わったら、実行してみましょう。
+When all the blanks are filled, run it.
 
 ```
 allpix -c Allpix_tel_3malta.conf
 ```
 
-実行が終わると、``output_directory``に指定したディレクトリに``Allpix_Tel.root``が、``Malta2TreeWriter``で指定した名前で``run_XXXXXX_0.root``・``run_XXXXXX_1.root``・``run_XXXXXX_2.root``(検出器3枚分)が、そしてStep 5で指定したパスに``CorryvreckanWriter``の``.root``と``.conf``ができているはずです。
+When it has finished, you should have ``Allpix_Tel.root`` in the directory given as ``output_directory``; ``run_XXXXXX_0.root``, ``run_XXXXXX_1.root`` and ``run_XXXXXX_2.root`` (one per detector) named as set in ``Malta2TreeWriter``; and the ``.root`` and ``.conf`` files of ``CorryvreckanWriter`` at the paths you gave in Step 5.
 
-まず``Allpix_Tel.root``をROOTで開いて確認しましょう。
+First, open ``Allpix_Tel.root`` with ROOT and check it.
 
 ```
 root -l ../output/Allpix_Tel.root
@@ -185,18 +187,18 @@ root -l ../output/Allpix_Tel.root
 new TBrowser
 ```
 <br>
-でファイルブラウザを開き、``DetectorHistogrammer``の中にある``deposited_charge``(タイトルは``Deposited Charge``)というヒストグラムを検出器ごとに見てください。3GeVの電子(最小電離粒子とみなせます)がStep 1で決めた厚みのシリコンを通過したときに落とすエネルギー(電荷)に対応する、0より大きいどこかにピークを持つ分布になっていれば、``[DepositionGeant4]``から``[GenericPropagation]``までの電荷生成・輸送が正しく機能しています。もしヒストグラムが空だったり、明らかにおかしい値(異常に大きい/小さい)にピークがある場合は、``source_energy``や``bias_voltage``、``sensor_thickness``の設定を見直してみてください。
+opens a file browser. In ``DetectorHistogrammer``, look at the histogram ``deposited_charge`` (title ``Deposited Charge``) for each detector. If it is a distribution with a peak somewhere above 0, corresponding to the energy (charge) that a 3 GeV electron (which can be treated as a minimum ionising particle) deposits when crossing silicon of the thickness you chose in Step 1, then the charge generation and transport from ``[DepositionGeant4]`` to ``[GenericPropagation]`` are working correctly. If the histogram is empty, or the peak is at a clearly wrong value (abnormally large or small), revisit the settings of ``source_energy``, ``bias_voltage`` and ``sensor_thickness``.
 
-次に、``run_XXXXXX_0.root``をROOTで開き、Corryvreckanのスクールで扱った実データのファイル(``run_000027_0.root``など)と中身(ツリー名やブランチ構成)を見比べてみてください。同じ構造になっていれば、Step 5の``Malta2TreeWriter``が正しく機能している証拠です。
+Next, open ``run_XXXXXX_0.root`` with ROOT and compare its contents (tree name and branch layout) with a real-data file used in the Corryvreckan school (such as ``run_000027_0.root``). If they have the same structure, that is evidence that ``Malta2TreeWriter`` in Step 5 is working correctly.
 
-最後に、このシミュレーションで作ったデータを使って、実際にCorryvreckanのスクール(``../../corryvreckan/training``)のStep 1〜4を、実データの代わりに**自分で作ったこのシミュレーションデータ**でもう一度やってみましょう。``base_path``を今回``Malta2TreeWriter``で出力したディレクトリに向け、``run_number``をStep 5で指定した番号にすれば、同じ手順でPrealignment・Alignmentが実行できるはずです。Step 2でgeometryファイルに仕込んだmisalignmentの値と、Alignmentの結果得られた``position``・``orientation``の補正値を見比べて、近い値になっていれば、Corryvreckanのアライメントが正しく機能していることをシミュレーションレベルで確認できたことになります。
+Finally, use the data from this simulation to go through Steps 1–4 of the Corryvreckan school (``../../corryvreckan/training``) again, this time with **the simulated data you made yourself** instead of the real data. If you point ``base_path`` to the directory where ``Malta2TreeWriter`` wrote its output and set ``run_number`` to the number you gave in Step 5, you should be able to run the prealignment and alignment with the same procedure. Compare the misalignment you put into the geometry file in Step 2 with the corrections to ``position`` and ``orientation`` obtained from the alignment. If they are close, you have confirmed at simulation level that the Corryvreckan alignment works correctly.
 
 ---
 
-お疲れ様でした!これでMALTA2テレスコープのシミュレーションを、検出器モデルの定義からgeometryの作成、ビームと物理過程の設定、センサー内の電荷輸送とデジタイズ、そして最後にCorryvreckan向けの出力までの一連の流れを一通り体験したことになります。
+Well done! You have now gone through the whole simulation of the MALTA2 telescope: defining the detector model, creating the geometry, setting up the beam and the physics processes, charge transport and digitisation in the sensor, and finally the output for Corryvreckan.
 
-今回のテンプレートで使ったモジュールはAllpix Squaredのごく一部でしかありません。公式マニュアル(特にModulesの章)には、他の電荷輸送モデル(``TransientPropagation``など)や、ノイズマップを考慮したデジタイザ(``CSADigitizer``など)、可視化モジュール(``VisualizationGeant4``)など、他にもたくさんのモジュールが載っているので、自分のやりたいシミュレーションに合わせて探してみてください。
+The modules used in these templates are only a small part of Allpix Squared. The official manual (especially the Modules chapter) describes many other modules, such as other charge-transport models (``TransientPropagation``, ...), digitisers that take a noise map into account (``CSADigitizer``, ...) and visualisation modules (``VisualizationGeant4``), so look for the ones that fit the simulation you want to do.
 
-また、``Malta2TreeWriter``のように、既存のモジュールだけで足りない場合は自分でモジュールを作ってしまうという手もあります。モジュールの作り方は公式マニュアルのDevelopment/Modulesの章にまとまっているので、興味があれば挑戦してみてください。
+And, like ``Malta2TreeWriter``, if the existing modules are not enough you can also write your own module. How to write modules is described in the Development/Modules chapter of the official manual, so give it a try if you are interested.
 
-分からないことがあれば、最初に書いた通り hnakamura@quark.hiroshima-u.ac.jp まで気軽に連絡してください。
+If anything is unclear, as written at the beginning, feel free to contact hnakamura@quark.hiroshima-u.ac.jp.
